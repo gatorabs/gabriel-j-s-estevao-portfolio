@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.documentElement;
+  const page = document.querySelector('.page');
   const themeToggle = document.getElementById('themeToggle');
   const languageToggle = document.getElementById('languageToggle');
 
@@ -9,6 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
   root.dataset.theme = savedTheme;
   root.dataset.lang = savedLang;
   updateButtons();
+  requestAnimationFrame(() => {
+    page?.classList.add('is-visible');
+  });
 
   themeToggle.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';

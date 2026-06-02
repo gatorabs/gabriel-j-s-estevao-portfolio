@@ -6,7 +6,7 @@
   --accent: #c9a84c;
   --line: #1d1d1a;
   --max: 660px;
-  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, 'Fira Code', monospace;
   --base: 15px;
 }
@@ -41,6 +41,18 @@ p { margin: 0; }
   width: min(calc(100% - 48px), var(--max));
   margin: 0 auto;
   padding: 32px 0 64px;
+  opacity: 0;
+  transform: scale(0.5);
+  transform-origin: top center;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.page.is-visible {
+  opacity: 1;
+  transform: none;
 }
 
 /* Controls */
@@ -213,20 +225,38 @@ section:first-of-type {
 .project-list {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
+}
+
+.project-entry {
+  padding-left: 14px;
+  border-left: 1px solid var(--accent);
 }
 
 .project-name {
-  font-size: 0.9rem;
-  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1rem;
+  font-weight: 700;
   margin-bottom: 4px;
   color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--dim);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.15s;
+}
+
+.project-name:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .project-desc {
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   color: var(--muted);
-  max-width: 500px;
+  max-width: 540px;
 }
 
 /* Contact */
@@ -271,6 +301,17 @@ html[data-lang="pt"] [data-lang-inline="pt"] { display: inline; }
 html[data-lang="pt"] [data-lang-inline="en"] { display: none; }
 html[data-lang="en"] [data-lang-inline="en"] { display: inline; }
 html[data-lang="en"] [data-lang-inline="pt"] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .page {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+}
 
 /* Mobile */
 @media (max-width: 600px) {
