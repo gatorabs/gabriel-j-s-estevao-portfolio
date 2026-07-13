@@ -12,10 +12,22 @@
 </head>
 
 <body>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      <polyline points="15 3 21 3 21 9" />
+      <line x1="10" y1="14" x2="21" y2="3" />
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </symbol>
+  </svg>
+
   <div class="page">
     <nav class="controls" aria-label="Controles da página">
       <button id="languageToggle" type="button" aria-label="Alternar idioma">EN</button>
-      <button id="themeToggle" type="button" aria-label="Alternar tema">☾</button>
+      <button id="themeToggle" type="button" aria-label="Alternar tema"></button>
     </nav>
 
     <header class="hero">
@@ -54,7 +66,7 @@
             <div class="entry-body">
               <div class="entry-org">
                 XP Inc.
-                <a href="https://www.xpi.com.br/" target="_blank" rel="noopener noreferrer" aria-label="xpi.com.br">↗</a>
+                <a href="https://www.xpi.com.br/" target="_blank" rel="noopener noreferrer" aria-label="xpi.com.br"><svg class="icon-external" aria-hidden="true"><use href="#icon-external" /></svg></a>
               </div>
               <div class="entry-meta" data-lang-block="pt">São Paulo · <span class="company-duration" data-start-date="2024-10-01" data-lang="pt">1 ano 8 meses</span></div>
               <div class="entry-meta" data-lang-block="en">São Paulo · <span class="company-duration" data-start-date="2024-10-01" data-lang="en">1 year 8 months</span></div>
@@ -87,7 +99,7 @@
             <div class="entry-body">
               <div class="entry-org">
                 FIAP
-                <a href="https://www.fiap.com.br/" target="_blank" rel="noopener noreferrer" aria-label="fiap.com.br">↗</a>
+                <a href="https://www.fiap.com.br/" target="_blank" rel="noopener noreferrer" aria-label="fiap.com.br"><svg class="icon-external" aria-hidden="true"><use href="#icon-external" /></svg></a>
               </div>
               <div class="entry-meta" data-lang-block="pt">São Paulo · 1 ano 8 meses</div>
               <div class="entry-meta" data-lang-block="en">São Paulo · 1 year 8 months</div>
@@ -177,14 +189,16 @@
         </h2>
 
         <div class="contact-line">
-          <a href="https://github.com/gatorabs" target="_blank" rel="noopener noreferrer">GitHub <span class="link-arrow">↗</span></a>
-          <a href="https://www.linkedin.com/in/gabriel-jos%C3%A9-spioni-estev%C3%A3o-742403235/" target="_blank" rel="noopener noreferrer">LinkedIn <span class="link-arrow">↗</span></a>
-          <a href="mailto:gabrielprivate123@gmail.com">Email <span class="link-arrow">→</span></a>
+          <a href="https://github.com/gatorabs" target="_blank" rel="noopener noreferrer">GitHub <span class="link-arrow"><svg class="icon-external" aria-hidden="true"><use href="#icon-external" /></svg></span></a>
+          <a href="https://www.linkedin.com/in/gabriel-jos%C3%A9-spioni-estev%C3%A3o-742403235/" target="_blank" rel="noopener noreferrer">LinkedIn <span class="link-arrow"><svg class="icon-external" aria-hidden="true"><use href="#icon-external" /></svg></span></a>
+          <a href="mailto:gabrielprivate123@gmail.com" id="emailLink">Email <span class="link-arrow"><svg class="icon-external" aria-hidden="true"><use href="#icon-copy" /></svg></span></a>
         </div>
       </section>
     </main>
 
   </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="main.js"></script>
 </body>
