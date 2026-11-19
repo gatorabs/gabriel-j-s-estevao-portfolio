@@ -57,11 +57,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function calculateDuration(startDate, lang) {
-    const start = new Date(startDate);
+    const [year, month, day] = startDate.split('-').map(Number);
+    const start = new Date(year, month - 1, day);
     const now = new Date();
 
     let months = (now.getFullYear() - start.getFullYear()) * 12;
     months += now.getMonth() - start.getMonth();
+    // Count the starting month, matching the completed roles in the timeline.
+    months = Math.max(0, months + 1);
 
     const years = Math.floor(months / 12);
     const remainingMonths = months % 12;
