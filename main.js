@@ -50,6 +50,69 @@ document.addEventListener('DOMContentLoaded', () => {
     updateButtons();
   });
 
+  document.getElementById('exportPdf').addEventListener('click', exportResume);
+
+  function exportResume() {
+    const lang = root.dataset.lang;
+    const pt = lang === 'pt';
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const visible = (el) => !el.dataset.langBlock && !el.dataset.langInline
+      ? true : (el.dataset.langBlock || el.dataset.langInline) === lang;
+    // Text of an element in the current language only.
+    const text = (el) => {
+      if (!el) return '';
+      let out = '';
+      el.childNodes.forEach(n => {
+        if (n.nodeType === 3) out += n.textContent;
+        else if (n.nodeType === 1 && visible(n) && !n.matches('svg, .link-arrow')) out += text(n);
+      });
+      return out.replace(/\s+/g, ' ').trim();
+    };
+    const pick = (parent, sel) => [...parent.querySelectorAll(sel)].filter(visible);
+    const link = (href, label) => `<a href="${esc(href)}">${esc(label || href)}</a>`;
+
+    const email = emailLink.getAttribute('href').replace('mailto:', '');
+    const github = 'https://github.com/gatorabs';
+    const linkedin = document.querySelector('a[href*="linkedin.com"]').href;
+    const shortUrl = (u) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+    let html = `<h1>Gabriel Estevão</h1>
+      <p class="r-sub">${esc(text(document.querySelector('.hero-sub')).replace(/\s·\s/, ' · '))}</p>
+      <p class="r-contact">${link('mailto:' + email, email)} | ${link(linkedin, shortUrl(decodeURI(linkedin)))} | ${link(github, shortUrl(github))}</p>`;
+
+    html += `<h2>Stack</h2><p>${pick(document, '.stack-primary, .stack-secondary').map(text).map(esc).join(' · ')}</p>`;
+
+    const entrySection = (title, selector, techLabel) => {
+    html += `<h2>${title}</h2>`;
+    document.querySelectorAll(selector).forEach(entry => {
+      const org = text(entry.querySelector('.entry-org'));
+      const orgLink = entry.querySelector('.entry-org a');
+      const metas = pick(entry, '.entry-meta').filter(m => !m.classList.contains('company-duration'));
+      const place = metas.map(text).map(t => t.split(' · ')[0]).join('');
+      html += `<div class="r-entry"><h3>${esc(org)}${place ? ' (' + esc(place) + ')' : ''}</h3>`;
+      if (orgLink) html += `<p class="r-url">${link(orgLink.href, shortUrl(orgLink.href))}</p>`;
+      entry.querySelectorAll('.role-item').forEach(role => {
+        const name = text(role.querySelector('.role-name'));
+        const meta = text(pick(role, '.role-meta')[0]);
+        const stack = text(pick(role, '.role-stack')[0]);
+        html += `<div class="r-roleblock"><p class="r-role"><strong>${esc(name)}</strong> | ${esc(meta)}</p>
+          ${stack ? `<p>${techLabel ? techLabel + ': ' : ''}${esc(stack)}</p>` : ''}</div>`;
+      });
+      html += '</div>';
+    });
+    };
+    entrySection(pt ? 'Experiência' : 'Experience', '#experience .entry', pt ? 'Tecnologias' : 'Technologies');
+    entrySection(pt ? 'Formação acadêmica' : 'Education', '#education .entry', '');
+
+
+    const resume = document.getElementById('resume');
+    resume.innerHTML = html;
+    const prevTitle = document.title;
+    document.title = pt ? 'Gabriel Estevão - Currículo' : 'Gabriel Estevão - Resume';
+    window.addEventListener('afterprint', () => { document.title = prevTitle; resume.innerHTML = ''; }, { once: true });
+    window.print();
+  }
+
   function updateButtons() {
     themeToggle.innerHTML = root.dataset.theme === 'dark' ? ICONS.moon : ICONS.sun;
     languageToggle.textContent = root.dataset.lang === 'pt' ? 'EN' : 'PT';
