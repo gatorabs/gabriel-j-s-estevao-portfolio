@@ -50,7 +50,50 @@ document.addEventListener('DOMContentLoaded', () => {
     updateButtons();
   });
 
-  document.getElementById('exportPdf').addEventListener('click', exportResume);
+  // iOS Safari ignores user-scalable=no, so block pinch and double-tap zoom explicitly.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt =>
+    document.addEventListener(evt, (e) => e.preventDefault()));
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd < 300) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+
+  // In-app browsers (LinkedIn, Instagram, Facebook...) block window.print() and downloads.
+  const isInAppBrowser = /LinkedInApp|FBAN|FBAV|Instagram|Line\/|Twitter|Snapchat|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+
+  function showToast(message, duration = 2000) {
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('is-visible'), duration);
+  }
+
+  async function openInExternalBrowser() {
+    const pt = root.dataset.lang === 'pt';
+    const url = location.href;
+    // Android: an intent URL hands the page off to the default browser.
+    if (/Android/i.test(navigator.userAgent)) {
+      const u = new URL(url);
+      location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.replace(':', '')};action=android.intent.action.VIEW;end`;
+      return;
+    }
+    let copied = false;
+    try { await navigator.clipboard.writeText(url); copied = true; } catch (_) {}
+    showToast(pt
+      ? (copied ? 'Link copiado! Abra no Safari/Chrome para baixar o PDF.' : 'Abra este site no Safari/Chrome (menu ⋯) para baixar o PDF.')
+      : (copied ? 'Link copied! Open it in Safari/Chrome to download the PDF.' : 'Open this site in Safari/Chrome (⋯ menu) to download the PDF.'),
+    5000);
+  }
+
+  document.getElementById('exportPdf').addEventListener('click', () => {
+    if (isInAppBrowser) openInExternalBrowser();
+    else exportResume();
+  });
 
   function exportResume() {
     const lang = root.dataset.lang;
